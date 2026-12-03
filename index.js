@@ -94,13 +94,13 @@ app.get(
   }
 );
 
-// // Frontend fallback
-// app.get("/*", (req, res) => {
-//   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
-// });
+// Frontend fallback
+app.get("/*", (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
 
-// // Export Express app for Vercel
-// module.exports = app;
+// Export Express app for Vercel
+module.exports = app;
 
 if (require.main === module) {
   const PORT = process.env.PORT || 4001;
