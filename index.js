@@ -1,26 +1,19 @@
 
 const express = require("express");
-const app = express();
-const fs = require("fs");
 const path = require("path");
+const { API_KEY } = require("./config.js");
 
-const { PORT, API_KEY } = require("./config.js");
+const app = express();
 
-const DATA_DIR = path.resolve(
-  __dirname,
-  "frontend",
-  "static",
-  "data"
-);
+const PUBLIC_DIR = path.join(__dirname, "public");
 
-const RECIPES_FILE = path.join(DATA_DIR, "recipes.json");
+// Serve frontend
+app.use(express.static(PUBLIC_DIR));
 
-app.use(
-  "/static",
-  express.static(path.resolve(__dirname, "frontend", "static"))
-);
+// Temporary cache
+let recipesCache = null;
+let cacheTime = 0;
 
-// Fetch recipes from Spoonacular API
 async function fetchRecipes() {
   const url = new URL(
     "https://api.spoonacular.com/recipes/random"
@@ -32,141 +25,89 @@ async function fetchRecipes() {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.status}`);
+    throw new Error(`Spoonacular API Error: ${response.status}`);
   }
 
   return await response.json();
 }
 
-// Save recipes into a JSON file
-async function saveRecipes(data) {
-  await fs.promises.mkdir(DATA_DIR, { recursive: true });
+async function getRecipes(forceRefresh = false) {
+  const now = Date.now();
 
-  await fs.promises.writeFile(
-    RECIPES_FILE,
-    JSON.stringify(data, null, 2),
-    "utf8"
-  );
+  // Cache for 10 minutes
+  if (
+    !forceRefresh &&
+    recipesCache &&
+    now - cacheTime < 10 * 60 * 1000
+  ) {
+    return recipesCache;
+  }
+
+  recipesCache = await fetchRecipes();
+  cacheTime = now;
+
+  return recipesCache;
 }
 
-// Read recipes from JSON file
-async function readRecipes() {
-  const data = await fs.promises.readFile(
-    RECIPES_FILE,
-    "utf8"
-  );
-
-  return JSON.parse(data);
-}
-
-////////////////////////////////////////////////////////////
-// Create recipes data manually
-////////////////////////////////////////////////////////////
-
+// Refresh recipes
 app.get("/create-recipes-data", async (req, res) => {
   try {
-    const data = await fetchRecipes();
-    await saveRecipes(data);
-
-    res.send("Recipes data created successfully!");
+    const data = await getRecipes(true);
+    res.json({ message: "Recipes refreshed!", count: data.recipes.length });
   } catch (error) {
-    console.error("Error creating recipes:", error);
-    res.status(500).send("Could not create recipes data.");
+    console.error(error);
+    res.status(500).send("Could not fetch recipes.");
   }
 });
 
-////////////////////////////////////////////////////////////
 // Get all recipes
-////////////////////////////////////////////////////////////
-
 app.get(["/recipes", "/recpies"], async (req, res) => {
   try {
-    const result = await readRecipes();
-    res.json(result.recipes || []);
+    const data = await getRecipes();
+    res.json(data.recipes || []);
   } catch (error) {
-    console.error("Error reading recipes:", error);
-    res.status(500).send("Could not read recipes.");
+    console.error(error);
+    res.status(500).send("Could not get recipes.");
   }
 });
 
-////////////////////////////////////////////////////////////
-// Get one recipe by ID
-////////////////////////////////////////////////////////////
-
+// Get one recipe
 app.get(
   ["/recipes/:id", "/recpies/:id"],
   async (req, res) => {
     try {
-      const result = await readRecipes();
+      const data = await getRecipes();
 
-      const item = result.recipes.find(
-        (recipe) => String(recipe.id) === String(req.params.id)
+      const recipe = data.recipes.find(
+        item => String(item.id) === String(req.params.id)
       );
 
-      if (!item) {
+      if (!recipe) {
         return res.status(404).send("Recipe not found.");
       }
 
-      res.json(item);
+      res.json(recipe);
     } catch (error) {
-      console.error("Error finding recipe:", error);
+      console.error(error);
       res.status(500).send("Could not find recipe.");
     }
   }
 );
 
-////////////////////////////////////////////////////////////
-// Initialize application data
-////////////////////////////////////////////////////////////
+// // Frontend fallback
+// app.get("/*", (req, res) => {
+//   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+// });
 
-let isInitialized = false;
+// // Export Express app for Vercel
+// module.exports = app;
 
-async function initialize() {
-  console.log("Initializing recipes data...");
+if (require.main === module) {
+  const PORT = process.env.PORT || 4001;
 
-  const data = await fetchRecipes();
-  await saveRecipes(data);
-
-  console.log("Recipes data initialized successfully!");
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
 }
 
-////////////////////////////////////////////////////////////
-// Initialize on first request
-////////////////////////////////////////////////////////////
-
-app.use(async (req, res, next) => {
-  if (!isInitialized && req.path !== "/create-recipes-data") {
-    isInitialized = true;
-
-    try {
-      await initialize();
-    } catch (error) {
-      isInitialized = false;
-      console.error("Initialization error:", error);
-    }
-  }
-
-  next();
-});
-
-////////////////////////////////////////////////////////////
-// React SPA frontend
-////////////////////////////////////////////////////////////
-
-app.get("/*", (req, res) => {
-  console.log(req.url);
-
-  res.sendFile(
-    path.resolve(__dirname, "frontend", "index.html")
-  );
-});
-
-////////////////////////////////////////////////////////////
-// Start server
-////////////////////////////////////////////////////////////
-
-const serverPort = PORT || 4001;
-
-app.listen(serverPort, () => {
-  console.log(`Server running at http://localhost:${serverPort}`);
-});
+module.exports = app;
