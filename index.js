@@ -100,7 +100,7 @@ app.get("/*", (req, res) => {
 });
 
 // Export Express app for Vercel
-module.exports = app;
+
 
 if (require.main === module) {
   const PORT = process.env.PORT || 4001;
