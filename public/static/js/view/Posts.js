@@ -1,49 +1,100 @@
 import AbstractView from "./AbstractView.js";
+const DEFAULT_IMAGE = "/static/images/recipe-placeholder.png";
 export default class extends AbstractView {
-  constructor(params) {
-    super(params);
-    this.setTitle("List Of Recipies");
-  }
-  async getHtml() {
 
-
-    async function getData(url) {
-      const response = await fetch(url);
-      return response.json();
+    constructor(params) {
+        super(params);
+        this.setTitle("Green Table | All Recipes");
     }
-  
-     const { recipes } = await getData("/static/data/recipes.json");
-      // const data = await getData("http://localhost:8082/recpies");
-console.log({ recipes });
-// destructuring 
 
+    async getHtml() {
 
-    let listPosts = "<ul>";
-    for (let i in recipes) {
-      listPosts +=
-        "<li><a href='/recipe-single/" +
-        recipes[i]["id"] +
-        "'data-link>" +
-        recipes[i]["title"] +
-        "</a></li>";
+        try {
+
+            const response = await fetch("/recipes");
+
+            if (!response.ok) {
+                throw new Error("Unable to load recipes.");
+            }
+
+            const recipes = await response.json();
+
+            if (!Array.isArray(recipes) || recipes.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <i class="bi bi-egg-fried"></i>
+                        <h2>No recipes found</h2>
+                        <p>There are no recipes available right now.</p>
+                    </div>
+                `;
+            }
+
+            const cards = recipes.map(recipe => `
+                <article class="recipe-card">
+
+                    <div class="recipe-card-image">
+                        <img
+                            src="${recipe.image || "defaultImage"}"
+                            alt="${recipe.title || "Recipe image"}"
+                            loading="lazy"
+                        >
+                    </div>
+
+                    <div class="recipe-card-body">
+
+                       
+
+                        <h2>${recipe.title || "Untitled Recipe"}</h2>
+
+                        <a
+                            href="/recipe-single/${encodeURIComponent(recipe.id)}"
+                            data-link
+                            class="recipe-card-link"
+                        >
+                            View Recipe
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                </article>
+            `).join("");
+
+            return `
+                <section>
+
+                    <div class="page-heading">
+                        <span class="eyebrow">Discover something delicious</span>
+
+                        <h1 class="page-title">Explore Our Recipes</h1>
+
+                        <p class="page-description">
+                            Discover a collection of delicious recipes
+                            selected to inspire your next meal.
+                        </p>
+                    </div>
+
+                    <div class="recipe-grid">
+                        ${cards}
+                    </div>
+
+                </section>
+            `;
+
+        } catch (error) {
+
+            console.error(error);
+
+            return `
+                <div class="error-state">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <h2>Something went wrong</h2>
+                    <p>We couldn't load the recipes. Please try again.</p>
+                    <button class="primary-btn" onclick="location.reload()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }
     }
-    listPosts += "</ul>";
-    return ` <h1>List of 50 Random Recipies</h1>` + listPosts;
-  }
 }
-
-// const vehicles = ["mustang", "f-150", "expedition"];
-// // à l'ancienne
-// const car = vehicles[0];
-// const truck = vehicles[1];
-// const suv = vehicles[2];
-
-
-// const [car1, truck1, suv1]=vehicles;
-
-// const profile={fn:"zahra", ln:"Yazdani",age:34}
-// // const fn= profile.fn;
-// // const ln= profile.ln;
-// // const age = profile.age;
-
-// const {fn, ln, age}= profile;

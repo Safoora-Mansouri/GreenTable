@@ -1,44 +1,89 @@
 import AbstractView from "./AbstractView.js";
-async function getData(url) {
-
-  const response = await fetch(url);
-  return response.json();
-}
-
-
+// Default image
+const defaultImage = "/images/default.jpg";
 export default class extends AbstractView {
-  constructor(params) {
-    super(params);
-    this.params = params;
-    this.setTitle("Visualiser Recipies");
-  }
 
-  async getHtml() {
-    
-    const nu = Number(this.params.id);
-    ///////////////////////////////////////////////////////////////    
-       const { recipes } = await getData("/static/data/recipes.json");
-    
-    // const iten = await getData("http://localhost:8082/recpies/"+ nu);
+    constructor(params) {
+        super(params);
+        this.params = params;
+        this.setTitle("Green Table | Recipe Details");
+    }
 
-////////////////////////////////////////////////////////////
+    async getHtml() {
 
-   const item = await recipes.find((item) => item.id === nu);
+        try {
 
-    console.log(item);
+            const response = await fetch("/recipes/" + encodeURIComponent(this.params.id));
 
-    return ` <main class="p-5">
-       <section class=" w-75 m-auto">
-        <img class="d-block m-auto mt-5 rounded rounded-5 shadow-lg w-75 " src=" ${item.image}" alt="">
-        <h1 class="my-4 text-center"> ${item.title}</h1>
-        <p class="py-3">
-           ${item.summary}
-        </p>
-        <div><span class="h6">Source:</span> https://spoonacular.com/</div>
-        
-        <a class="mt-4 d-inline-block " href='/recipes-list-' data-link><i class="bi bi-arrow-left"></i> Retourner</a>
-       </section>
-    </main>`;
-  }
+            if (response.status === 404) {
+                return `
+                    <div class="empty-state">
+                        <h2>Recipe not found</h2>
+                        <a href="/recipes-list" data-link class="primary-btn">
+                            Back to Recipes
+                        </a>
+                    </div>
+                `;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load recipe.");
+            }
+
+            const recipe = await response.json();
+
+            const summary = (recipe.summary || "No description available.")
+                .replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            return `
+                <section class="detail-container">
+
+                    <span class="eyebrow">
+                        <i class="bi bi-journal-richtext"></i>
+                        Recipe Details
+                    </span>
+
+                    <img
+                        class="detail-image"
+                        src="${recipe.image || "defaultImage"}"
+                        alt="${recipe.title || "Recipe image"}"
+                    >
+
+                    <h1 class="detail-title">
+                        ${recipe.title || "Untitled Recipe"}
+                    </h1>
+
+                    <p class="detail-summary">
+                        ${summary}
+                    </p>
+
+                    <div class="detail-source">
+                        Recipe information provided by Spoonacular.
+                    </div>
+
+                    <a href="/recipes-list" data-link class="back-link">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to All Recipes
+                    </a>
+
+                </section>
+            `;
+
+        } catch (error) {
+
+            console.error(error);
+
+            return `
+                <div class="error-state">
+                    <h2>Unable to load recipe</h2>
+                    <p>Please try again later.</p>
+                    <a href="/recipes-list" data-link class="primary-btn">
+                        Back to Recipes
+                    </a>
+                </div>
+            `;
+        }
+    }
 }
-

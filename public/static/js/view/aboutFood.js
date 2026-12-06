@@ -1,49 +1,99 @@
-import AbstractView from "./AbstractView.js"
-export default class extends AbstractView{
-    constructor(params){
-        //super use for bring constructoir from parents to child/key word.
-        super(params)
-        this.setTitle('aboutFood')
+import AbstractView from "./AbstractView.js";
+
+export default class extends AbstractView {
+    constructor(params) {
+        super(params);
+        this.setTitle("Green Table | Home");
     }
-        async getHtml(){
-            return `
-         <div class="container text-center">
-        <h1 class="bg-success text-white h-100 p-4" style="background-color: #333; font-size: 32px; padding: 20px;">Welcome to the TP1-SPA</h1>
-        <p class="bg-light p-4">
-            Eating a healthy diet is essential for maintaining optimal health and well-being. A nutritious diet rich in
-            fruits, vegetables, whole grains, lean proteins, and healthy fats provides the body with essential nutrients,
-            vitamins, and minerals. It supports proper growth and development, boosts the immune system, and reduces the
-            risk of chronic diseases.
 
-            Healthy food choices are not only beneficial for physical health but also have a positive impact on mental
-            well-being. Nutrient-dense foods can improve mood, increase energy levels, and enhance cognitive function.
-            They promote better sleep, help manage stress, and contribute to overall mental clarity and focus.
+    async getHtml() {
+        return `
+            <section class="hero">
 
-            Incorporating a variety of colorful fruits and vegetables into your daily meals ensures a wide range of
-            antioxidants, fiber, and phytonutrients. These compounds have powerful health benefits and protect the body
-            against oxidative stress and inflammation. Additionally, consuming whole grains, such as brown rice, quinoa,
-            and oats, provides sustained energy, supports digestive health, and helps regulate blood sugar levels.
+                <div class="hero-content">
+                    <span class="eyebrow">
+                        <i class="bi bi-stars"></i> Welcome to Green Table
+                    </span>
 
-            Lean proteins, including poultry, fish, legumes, and tofu, are essential for muscle growth and repair.
-            Healthy fats, such as avocados, nuts, and olive oil, are important for brain function, heart health, and the
-            absorption of fat-soluble vitamins.
+                    <h1>
+                        Eat well.<br>
+                        Live <span>beautifully.</span>
+                    </h1>
 
-            It's crucial to stay hydrated by drinking an adequate amount of water throughout the day. Water helps
-            maintain proper bodily functions, aids in digestion, flushes out toxins, and keeps the skin healthy and
-            radiant.
+                    <p>
+                        Discover delicious recipes, explore fresh ingredients
+                        and find inspiration for healthier everyday meals.
+                        Good food makes every day better.
+                    </p>
 
-            Developing healthy eating habits is a lifelong journey. It's important to choose whole, unprocessed foods
-            over highly processed and sugary options. Moderation is key, and incorporating regular physical activity
-            along with a balanced diet can help maintain a healthy weight and overall well-being.
+                    <a href="/recipes-list" data-link class="primary-btn">
+                        Explore Recipes
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
 
-            Remember, food is not just fuel; it's an opportunity to nourish your body and enjoy the flavors and
-            textures that nature provides. By making mindful choices and prioritizing your health, you can embark on a
-            delicious and rewarding journey towards optimal wellness.
-        </p>
-        <div class="d-flex justify-content-center">
-            <a href="/recipes-list" data-link class="btn btn-success">List of the 50 random recipes</a>
-        </div>
-    </div>
-            `;
-        }
+                <div class="hero-image">
+                    <img
+                        src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1000"
+                        alt="A fresh and healthy meal with colorful vegetables"
+                    >
+
+                    <div class="hero-note">
+                        <i class="bi bi-heart-fill"></i>
+                        Fresh food, better living
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="page-heading">
+                <span class="eyebrow">Our philosophy</span>
+                <h2 class="page-title">Food is more than nutrition.</h2>
+
+                <p class="page-description">
+                    Healthy eating is about enjoying a variety of fresh,
+                    nutritious ingredients. Discover new flavors, explore
+                    balanced meals and make cooking an enjoyable part of
+                    your daily life.
+                </p>
+            </section>
+
+            <div class="recipe-grid">
+
+                <article class="recipe-card">
+                    <div class="recipe-card-body">
+                        <span class="eyebrow">01 / Fresh</span>
+                        <h2>Fresh Ingredients</h2>
+                        <p class="page-description">
+                            Explore colorful fruits and vegetables
+                            and discover the beauty of fresh food.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="recipe-card">
+                    <div class="recipe-card-body">
+                        <span class="eyebrow">02 / Healthy</span>
+                        <h2>Healthy Choices</h2>
+                        <p class="page-description">
+                            Find inspiration for balanced meals
+                            and everyday healthy eating.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="recipe-card">
+                    <div class="recipe-card-body">
+                        <span class="eyebrow">03 / Creative</span>
+                        <h2>Cooking Inspiration</h2>
+                        <p class="page-description">
+                            Discover recipes and enjoy trying
+                            something new in your kitchen.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+        `;
     }
+}

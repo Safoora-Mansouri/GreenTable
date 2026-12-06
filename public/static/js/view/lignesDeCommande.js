@@ -1,50 +1,89 @@
-import AbstractView from "./AbstractView.js"
-export default class extends AbstractView{
-    constructor(params){
-        //super use for bring constructoir from parents to child/key word.
-        super(params)
-        this.setTitle('Dashboard')
-    }
-        async getHtml(){
-            return `
-            
-            <h2>brief project description</h2><br><hr>
-            <h6>In this SPA, I have installed Express, Request, and dotenv in my project and configured them. Let me explain how this SPA works. It consists of four main parts:</h6><br>
-            
+import AbstractView from "./AbstractView.js";
 
-                <ul>
-                    <li> The first part, "About Food," simply provides information about food, without any further details.</li>
-                    <li>In the second part, when you click on "All Recipes" with the address "recipes-list," you can retrieve a list of 50 random foods. This data is obtained through a REST API available at the following URL:
-                    "url = "https://api.spoonacular.com/recipes/random?number=50&" + "apiKey=" + API_KEY".
-                    </li>
-                    <li> The third part is an additional page that appears when you click on "Vegan Recipes" with the address "recipe-vegan." On this page, you can obtain the list of vegan dishes from among the 50 random foods previously retrieved from the URL. This information is stored in the "recipes.json" file located in the "data" folder. In fact, the information is extracted from this file to be displayed on the page.
-                    </li>
-                    <li> Every time you run the server, the "recipes.json" file is regenerated with new data</li>   
-                     <li> Finally, if you click on an item in the food list, you can obtain detailed information about that food by accessing the address "recipe-single/:id"</li>
-                    <li>There is also another part that displays all the commands and instructions of my SPA. I will try to upload a short video on my site.
-                    </li>
-                 </ul><br><hr>
+export default class extends AbstractView {
 
-            <h2>all command lines</h2>
-            <ul>
-                <li class="@font-size-h5">npm init -y</li>
-                <li class="@font-size-h5">npm i express request dotenv</li>
-                <li class="@font-size-base">npm start / node index.js</li>
-                <li>mkdir frontend</li>
-                <li>cd frontend</li>
-                <li>mkdir static</li>
-                <li>cd static</li>
-                <li>mkdir css</li>
-                <li>mkdir data</li>
-                <li>mkdir js</li>
-            </ul><br><hr>
-            
-            <h2>GitHub Adrresse</h2>
-            <h5>https://github.com/Safoora-Mansouri/Rec.git</h5>
-                        
-            
-            
-            
-            `;
-        }
+    constructor(params) {
+        super(params);
+        this.setTitle("Green Table | Project Overview");
     }
+
+    async getHtml() {
+
+        return `
+            <section>
+
+                <div class="page-heading">
+                    <span class="eyebrow">Behind the project</span>
+                    <h1 class="page-title">Project Overview</h1>
+
+                    <p class="page-description">
+                        A Single Page Application built with JavaScript,
+                        Express and the Spoonacular REST API.
+                    </p>
+                </div>
+
+                <div class="overview-card">
+                    <h2>About This Project</h2>
+
+                    <p>
+                        Green Table is a recipe discovery application
+                        developed as a Single Page Application.
+                        It allows users to explore recipes, discover
+                        vegan meals and view individual recipe details.
+                    </p>
+                </div>
+
+                <div class="overview-card">
+                    <h2>Key Features</h2>
+
+                    <ul class="overview-list">
+                        <li>Single Page Application architecture</li>
+                        <li>Client-side routing with JavaScript</li>
+                        <li>Express.js backend</li>
+                        <li>REST API integration with Spoonacular</li>
+                        <li>Recipe caching on the server</li>
+                        <li>Dynamic recipe details</li>
+                        <li>Vegan recipe filtering</li>
+                        <li>Responsive user interface</li>
+                    </ul>
+                </div>
+
+                <div class="overview-card">
+                    <h2>Technologies</h2>
+
+                    <p>
+                        JavaScript ES6+, HTML5, CSS3, Bootstrap Icons,
+                        Node.js, Express.js, REST API and Vercel.
+                    </p>
+                </div>
+
+                <div class="overview-card">
+                    <h2>Development Commands</h2>
+
+                    <code class="command">npm install</code>
+                    <code class="command">npm start</code>
+                    <code class="command">node index.js</code>
+                </div>
+
+                <div class="overview-card">
+                    <h2>Source Code</h2>
+
+                    <p>
+                        Explore the source code on GitHub:
+                    </p>
+
+                    <a
+                        href="https://github.com/Safoora-Mansouri/Rec"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="recipe-card-link"
+                    >
+                        GitHub Repository
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                </div>
+
+            </section>
+        `;
+    }
+}
