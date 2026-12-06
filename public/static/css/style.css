@@ -3,7 +3,7 @@ body {
     margin: 0 0 0 var(--nav-width);
     font-family: 'Quicksand', sans-serif;
     font-size: 18px;
-    background-color:#e5f0e1;
+    background-color:#b8d1af;
 }
 
 .nav {
@@ -36,3 +36,22 @@ body {
 a {
     color: #009579;
 }  
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+ul li {
+    margin-bottom: 12px;
+}
+
+ul li a {
+    color: #263D2B;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+ul li a:hover {
+    color: #6B8E62;
+}
