@@ -1,4 +1,4 @@
-import AbstractView from "/AbstractView.js";
+import AbstractView from "./AbstractView.js";
 async function getData(url) {
   const response = await fetch(url);
   return response.json();
