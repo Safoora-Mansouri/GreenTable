@@ -34,7 +34,7 @@ export default class extends AbstractView {
         <p class="py-3">
            ${item.summary}
         </p>
-        <div><span class="h6">Source:</span> sdfsfdsdf</div>
+        <div><span class="h6">Source:</span> https://spoonacular.com/</div>
         
         <a class="mt-4 d-inline-block " href='/recipes-list-' data-link><i class="bi bi-arrow-left"></i> Retourner</a>
        </section>
