@@ -8,7 +8,7 @@ export default class extends AbstractView{
         async getHtml(){
             return `
          <div class="container text-center">
-        <h1 class="bg-success text-white h-100 p-4" style="background-color: #333; font-size: 32px; padding: 20px;">Welcome to the TP1-SPA</h1>
+        <h1 class="bg-success text-white h-100 p-4" style="background-color: #333; font-size: 32px; padding: 20px;">Welcome to Tastopia</h1>
         <p class="bg-light p-4">
             Eating a healthy diet is essential for maintaining optimal health and well-being. A nutritious diet rich in
             fruits, vegetables, whole grains, lean proteins, and healthy fats provides the body with essential nutrients,

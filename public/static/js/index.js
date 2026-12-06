@@ -1,8 +1,8 @@
 // Import views
 import aboutFood from "./view/aboutFood.js";
-import Posts from "./view/Posts.js";
-import PostView from "./view/PostView.js";
-import VeganRecipes from "./view/VeganRecipes.js";
+import Posts from "/view/Posts.js";
+import PostView from "/view/PostView.js";
+import VeganRecipes from "/view/VeganRecipes.js";
 import lignesDeCommande from "./view/lignesDeCommande.js";
 
 // Regex function to convert path to regular expression

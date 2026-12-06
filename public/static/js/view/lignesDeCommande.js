@@ -40,7 +40,7 @@ export default class extends AbstractView{
             </ul><br><hr>
             
             <h2>GitHub Adrresse</h2>
-            <h5>https://github.com/Safoora-Mansouri/SPA-restAPI.git</h5>
+            <h5>https://github.com/Safoora-Mansouri/Rec.git</h5>
                         
             
             
