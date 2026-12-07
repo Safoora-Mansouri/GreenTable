@@ -47,9 +47,7 @@ export default class extends AbstractView {
 
                     <div class="recipe-card-body">
 
-                        <span class="eyebrow">
-                            <i class="bi bi-leaf-fill"></i> Plant based
-                        </span>
+                     
 
                         <h2>${recipe.title || "Untitled Recipe"}</h2>
 

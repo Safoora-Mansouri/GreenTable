@@ -1,5 +1,8 @@
+
 import AbstractView from "./AbstractView.js";
+
 const DEFAULT_IMAGE = "/static/images/recipe-placeholder.png";
+
 export default class extends AbstractView {
 
     constructor(params) {
@@ -19,30 +22,58 @@ export default class extends AbstractView {
 
             const recipes = await response.json();
 
-            if (!Array.isArray(recipes) || recipes.length === 0) {
+            // Check if a recipe has a valid explanation
+            const hasExplanation = (recipe) => {
+                const description = recipe.summary || recipe.description || "";
+
+                const cleanDescription = description
+                    .replace(/<[^>]*>/g, "")
+                    .replace(/&nbsp;/g, " ")
+                    .trim();
+
+                return cleanDescription.length > 0;
+            };
+
+            // Check if a recipe has a valid image
+            const hasImage = (recipe) => {
+                const image = recipe.image?.trim();
+
+                return (
+                    image &&
+                    image !== DEFAULT_IMAGE &&
+                    !image.includes("placeholder")
+                );
+            };
+
+            // Keep only recipes with both explanation and image
+            const filteredRecipes = Array.isArray(recipes)
+                ? recipes.filter(recipe =>
+                    hasExplanation(recipe) && hasImage(recipe)
+                )
+                : [];
+
+            if (filteredRecipes.length === 0) {
                 return `
                     <div class="empty-state">
                         <i class="bi bi-egg-fried"></i>
                         <h2>No recipes found</h2>
-                        <p>There are no recipes available right now.</p>
+                        <p>There are no complete recipes available right now.</p>
                     </div>
                 `;
             }
 
-            const cards = recipes.map(recipe => `
+            const cards = filteredRecipes.map(recipe => `
                 <article class="recipe-card">
 
                     <div class="recipe-card-image">
                         <img
-                            src="${recipe.image || "defaultImage"}"
+                            src="${recipe.image}"
                             alt="${recipe.title || "Recipe image"}"
                             loading="lazy"
                         >
                     </div>
 
                     <div class="recipe-card-body">
-
-                       
 
                         <h2>${recipe.title || "Untitled Recipe"}</h2>
 
