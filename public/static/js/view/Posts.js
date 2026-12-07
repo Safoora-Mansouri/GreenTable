@@ -11,9 +11,7 @@ export default class extends AbstractView {
     }
 
     async getHtml() {
-
         try {
-
             const response = await fetch("/recipes");
 
             if (!response.ok) {
@@ -22,19 +20,21 @@ export default class extends AbstractView {
 
             const recipes = await response.json();
 
-            // Check if a recipe has a valid explanation
+            // Clean and validate recipe description
             const hasExplanation = (recipe) => {
                 const description = recipe.summary || recipe.description || "";
 
                 const cleanDescription = description
-                    .replace(/<[^>]*>/g, "")
+                    .replace(/<[^>]*>/g, " ")
                     .replace(/&nbsp;/g, " ")
+                    .replace(/&amp;/g, "&")
+                    .replace(/\s+/g, " ")
                     .trim();
 
-                return cleanDescription.length > 0;
+                return cleanDescription.length > 40;
             };
 
-            // Check if a recipe has a valid image
+            // Check recipe image
             const hasImage = (recipe) => {
                 const image = recipe.image?.trim();
 
@@ -45,10 +45,26 @@ export default class extends AbstractView {
                 );
             };
 
-            // Keep only recipes with both explanation and image
+            // Check recipe title
+            const hasTitle = (recipe) => {
+                return Boolean(recipe.title?.trim());
+            };
+
+            // Check ingredients
+            const hasIngredients = (recipe) => {
+                return (
+                    Array.isArray(recipe.extendedIngredients) &&
+                    recipe.extendedIngredients.length > 0
+                );
+            };
+
+            // Keep only complete recipes
             const filteredRecipes = Array.isArray(recipes)
                 ? recipes.filter(recipe =>
-                    hasExplanation(recipe) && hasImage(recipe)
+                    hasTitle(recipe) &&
+                    hasExplanation(recipe) &&
+                    hasImage(recipe) &&
+                    hasIngredients(recipe)
                 )
                 : [];
 
@@ -67,15 +83,15 @@ export default class extends AbstractView {
 
                     <div class="recipe-card-image">
                         <img
-                            src="${recipe.image}"
-                            alt="${recipe.title || "Recipe image"}"
+                            src="${this.escapeHtml(recipe.image)}"
+                            alt="${this.escapeHtml(recipe.title)}"
                             loading="lazy"
                         >
                     </div>
 
                     <div class="recipe-card-body">
 
-                        <h2>${recipe.title || "Untitled Recipe"}</h2>
+                        <h2>${this.escapeHtml(recipe.title)}</h2>
 
                         <a
                             href="/recipe-single/${encodeURIComponent(recipe.id)}"
@@ -100,8 +116,8 @@ export default class extends AbstractView {
                         <h1 class="page-title">Explore Our Recipes</h1>
 
                         <p class="page-description">
-                            Discover a collection of delicious recipes
-                            selected to inspire your next meal.
+                            Discover a collection of complete recipes
+                            with descriptions, images and ingredients.
                         </p>
                     </div>
 
@@ -113,7 +129,6 @@ export default class extends AbstractView {
             `;
 
         } catch (error) {
-
             console.error(error);
 
             return `
@@ -127,5 +142,14 @@ export default class extends AbstractView {
                 </div>
             `;
         }
+    }
+
+    escapeHtml(value = "") {
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 }
